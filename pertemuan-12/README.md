@@ -78,10 +78,10 @@ status transaksi dan kendaraan. |
 - Proses penyimpanan menggunakan transaksi basis data (`begin_transaction()`, `commit()`, dan
 `rollback()`) untuk menjaga konsistensi perubahan data.
 ### Status Implementasi dan Pemeriksaan
-- [x] Model Pengembalian telah diimplementasikan.
-- [x] Pemeriksaan sintaks PHP telah dilakukan.
-- [ ] Pengujian fungsional seluruh skenario pengembalian.
-- [ ] Pemeriksaan konsistensi data pada tabel `t_kembali`, `t_sewa`, dan `t_mobil`.
+- [✓] Model Pengembalian telah diimplementasikan.
+- [✓] Pemeriksaan sintaks PHP telah dilakukan.
+- [✓] Pengujian fungsional seluruh skenario pengembalian.
+- [✓] Pemeriksaan konsistensi data pada tabel `t_kembali`, `t_sewa`, dan `t_mobil`.
 **Catatan:** Pengujian fungsional dan pemeriksaan konsistensi data secara menyeluruh dilakukan pada
 tahap F.7 setelah seluruh komponen aplikasi terintegrasi.
 
@@ -109,10 +109,10 @@ menampilkan detail transaksi, dan memproses pengembalian kendaraan. Controller m
 - Pengalihan halaman menerapkan pola Post-Redirect-Get (PRG).
 - Validasi persyaratan bisnis dan pencegahan pengembalian ulang tetap dilakukan oleh Model.
 ### Status Implementasi dan Pemeriksaan
-- [x] Controller Pengembalian telah diimplementasikan.
-- [x] Kesesuaian pemanggilan method Controller dan Model telah diperiksa.
-- [x] Pemeriksaan sintaks PHP telah dilakukan.
-- [ ] Pengujian fungsional melalui aplikasi setelah integrasi Route dan View.
+- [✓] Controller Pengembalian telah diimplementasikan.
+- [✓] Kesesuaian pemanggilan method Controller dan Model telah diperiksa.
+- [✓] Pemeriksaan sintaks PHP telah dilakukan.
+- [✓] Pengujian fungsional melalui aplikasi setelah integrasi Route dan View.
 
 ## E. Integrasi Route dan Menu Pengembalian Kendaraan
 ### File yang Diubah
@@ -129,8 +129,47 @@ Menambahkan tiga route untuk menghubungkan URL dengan `Pengembalian_controller`:
 Menambahkan menu **Pengembalian Kendaraan** pada sidebar admin dengan tautan menuju
 `admin/pengembalian`.
 ### Pemeriksaan
-- [x] Pemetaan ketiga route telah diperiksa.
-- [x] Kesesuaian nama Controller dan method telah diperiksa.
-- [x] Tautan menu Pengembalian Kendaraan telah diperiksa.
-- [ ] Pengujian navigasi melalui browser setelah View selesai diimplementasikan.
+- [✓] Pemetaan ketiga route telah diperiksa.
+- [✓] Kesesuaian nama Controller dan method telah diperiksa.
+- [✓] Tautan menu Pengembalian Kendaraan telah diperiksa.
+- [✓] Pengujian navigasi melalui browser setelah View selesai diimplementasikan.
 **Catatan:** Pengujian navigasi dan integrasi melalui aplikasi dilakukan pada tahap F.7.
+
+### F.3. Menampilkan Informasi Transaksi dan Seluruh Kendaraan
+View detail menampilkan informasi transaksi, identitas penyewa, periode sewa, tanggal dan waktu
+pengambilan, serta status transaksi. Informasi tersebut diterima melalui variabel `$detail` dari
+Controller.
+Seluruh kendaraan yang terkait dengan transaksi ditampilkan melalui `$daftarKendaraan`. Informasi
+yang disajikan meliputi nomor polisi, nama kendaraan, tarif snapshot per hari, lama sewa, dan status
+kendaraan.
+Pengembalian dicatat untuk seluruh kendaraan dalam satu transaksi. Oleh karena itu, admin perlu
+memeriksa seluruh kendaraan sebelum menentukan kondisi pengembalian.
+
+### F.4. Menampilkan Informasi Pembayaran Pelunasan
+View detail menampilkan kode pembayaran, tanggal pembayaran, nominal pelunasan, metode pembayaran,
+dan status pembayaran. Informasi tersebut diterima melalui variabel `$detail` dari Controller.
+Kode pembayaran pelunasan dikirim melalui input tersembunyi `kode_bayar` pada formulir pengembalian.
+Model tetap melakukan validasi untuk memastikan pembayaran berstatus valid, merupakan pembayaran
+milik transaksi yang diproses, dan belum pernah digunakan untuk pencatatan pengembalian.
+
+### F.5. Menampilkan Formulir dan Persyaratan Pengembalian
+View detail menyediakan formulir untuk mencatat kondisi pengembalian kendaraan. Formulir ditampilkan
+apabila transaksi berstatus `lunas`, kode pembayaran pelunasan tersedia, dan daftar kendaraan tidak
+kosong.
+Formulir menyediakan pilihan kondisi `normal`, `terlambat`, dan `rusak`, serta kolom keterangan yang
+wajib diisi dengan batas maksimal 255 karakter. Data dikirim menggunakan metode HTTP POST ke route
+proses pengembalian berdasarkan kode transaksi.
+Atribut `required` dan `maxlength` digunakan untuk membantu validasi masukan pada sisi peramban.
+Validasi akhir persyaratan pengembalian tetap dilakukan oleh Model.
+
+### F.6. Menampilkan Kondisi Kendaraan dan Keterangan Pengembalian
+Formulir pengembalian menyediakan tiga pilihan kondisi, yaitu `normal`, `terlambat`, dan `rusak`.
+- Kondisi `normal` mengubah status transaksi menjadi `selesai` dan seluruh kendaraan menjadi
+`tersedia`.
+- Kondisi `terlambat` mempertahankan status transaksi `lunas` sampai denda diterbitkan dan dibayar
+pada P13, sedangkan seluruh kendaraan menjadi `tersedia`.
+- Kondisi `rusak` mengubah status transaksi menjadi `selesai` dan seluruh kendaraan dalam transaksi
+menjadi `tidaktersedia`.
+Admin wajib mengisi keterangan kondisi pengembalian dengan panjang maksimal 255 karakter. Jika salah
+satu kendaraan dinyatakan rusak, seluruh kendaraan dalam transaksi sementara menjadi tidak tersedia.
+Admin dapat menyesuaikan status kendaraan yang tidak bermasalah melalui Manajemen Kendaraan.
