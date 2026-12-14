@@ -976,4 +976,195 @@ LIMIT 1"
             ? null
             : (string) $hasil['kode_sewa'];
     }
+
+    /**
+     * Mengambil seluruh riwayat transaksi milik satu penyewa.
+     * Data relasi diambil terpisah agar pembayaran, kendaraan, dan denda
+     * tidak menggandakan baris transaksi akibat relasi one-to-many.
+     */
+    public function getRiwayatTransaksi(string $userPlg): array
+    {
+        $userPlg = trim($userPlg);
+        if ($userPlg === '') {
+            return [];
+        }
+        $stmt = $this->db->prepare(
+            "SELECT
+s.kode_sewa,
+s.tgl_mulai,
+s.tgl_selesai,
+s.wkt_ambil,
+s.status_sewa,
+s.user_plg
+FROM t_sewa s
+WHERE s.user_plg = ?
+ORDER BY s.tgl_mulai DESC, s.kode_sewa DESC"
+        );
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Query riwayat transaksi gagal disiapkan.'
+            );
+        }
+        $stmt->bind_param('s', $userPlg);
+        if (!$stmt->execute()) {
+            $stmt->close();
+            throw new RuntimeException(
+                'Query riwayat transaksi gagal dijalankan.'
+            );
+        }
+        $hasil = $stmt->get_result();
+        $transaksi = [];
+        while ($baris = $hasil->fetch_assoc()) {
+            $baris['kendaraan'] = [];
+            $baris['pembayaran'] = [];
+            $baris['pengembalian'] = [];
+            $baris['denda'] = [];
+            $transaksi[$baris['kode_sewa']] = $baris;
+        }
+        $stmt->close();
+        if ($transaksi === []) {
+            return [];
+        }
+        $kodeSewa = array_keys($transaksi);
+        $placeholder = implode(',', array_fill(0, count($kodeSewa), '?'));
+        $tipe = str_repeat('s', count($kodeSewa));
+        // Rincian kendaraan untuk seluruh transaksi yang ditemukan.
+        $sqlKendaraan =
+            "SELECT
+p.kode_sewa,
+p.no_plat,
+p.hrg_sewa,
+p.n_hari,
+m.nm_mobil
+FROM t_pilih p
+INNER JOIN t_mobil m ON m.no_plat = p.no_plat
+WHERE p.kode_sewa IN ($placeholder)
+ORDER BY p.kode_sewa, m.nm_mobil";
+        $stmt = $this->db->prepare($sqlKendaraan);
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Query rincian kendaraan gagal disiapkan.'
+            );
+        }
+        $stmt->bind_param($tipe, ...$kodeSewa);
+        if (!$stmt->execute()) {
+            $stmt->close();
+            throw new RuntimeException(
+                'Query rincian kendaraan gagal dijalankan.'
+            );
+        }
+        $hasil = $stmt->get_result();
+        while ($baris = $hasil->fetch_assoc()) {
+            $kode = $baris['kode_sewa'];
+            if (isset($transaksi[$kode])) {
+                $transaksi[$kode]['kendaraan'][] = $baris;
+            }
+        }
+        $stmt->close();
+        // Riwayat pembayaran DP dan pelunasan.
+        $sqlPembayaran =
+            "SELECT
+kode_sewa,
+kode_bayar,
+tgl_wkt_byr,
+mtode_byr,
+jns_byr,
+nominal,
+sttus_byr,
+tgl_wkt_ver
+FROM t_bayar
+WHERE kode_sewa IN ($placeholder)
+ORDER BY kode_sewa, tgl_wkt_byr ASC, kode_bayar ASC";
+        $stmt = $this->db->prepare($sqlPembayaran);
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Query riwayat pembayaran gagal disiapkan.'
+            );
+        }
+        $stmt->bind_param($tipe, ...$kodeSewa);
+        if (!$stmt->execute()) {
+            $stmt->close();
+            throw new RuntimeException(
+                'Query riwayat pembayaran gagal dijalankan.'
+            );
+        }
+        $hasil = $stmt->get_result();
+        while ($baris = $hasil->fetch_assoc()) {
+            $kode = $baris['kode_sewa'];
+            if (isset($transaksi[$kode])) {
+                $transaksi[$kode]['pembayaran'][] = $baris;
+            }
+        }
+        $stmt->close();
+        // Pengembalian ditautkan ke pembayaran pelunasan.
+        $sqlPengembalian =
+            "SELECT
+b.kode_sewa,
+k.kode_kembali,
+k.tgl_wkt_blk,
+k.stts_blk,
+k.ket_blk,
+k.kode_bayar
+FROM t_kembali k
+INNER JOIN t_bayar b ON b.kode_bayar = k.kode_bayar
+WHERE b.kode_sewa IN ($placeholder)
+ORDER BY b.kode_sewa, k.tgl_wkt_blk DESC";
+        $stmt = $this->db->prepare($sqlPengembalian);
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Query riwayat pengembalian gagal disiapkan.'
+            );
+        }
+        $stmt->bind_param($tipe, ...$kodeSewa);
+        if (!$stmt->execute()) {
+            $stmt->close();
+            throw new RuntimeException(
+                'Query riwayat pengembalian gagal dijalankan.'
+            );
+        }
+        $hasil = $stmt->get_result();
+        while ($baris = $hasil->fetch_assoc()) {
+            $kode = $baris['kode_sewa'];
+            if (isset($transaksi[$kode])) {
+                $transaksi[$kode]['pengembalian'][] = $baris;
+            }
+        }
+        $stmt->close();
+        // Denda ditautkan melalui pengembalian -> pembayaran -> transaksi.
+        $sqlDenda =
+            "SELECT
+b.kode_sewa,
+d.kode_denda,
+d.telat_jam,
+d.tarif_per_jam,
+(d.telat_jam * d.tarif_per_jam) AS total_denda,
+d.kode_kembali
+FROM t_denda d
+INNER JOIN t_kembali k ON k.kode_kembali = d.kode_kembali
+INNER JOIN t_bayar b ON b.kode_bayar = k.kode_bayar
+WHERE b.kode_sewa IN ($placeholder)
+ORDER BY b.kode_sewa, d.kode_denda";
+        $stmt = $this->db->prepare($sqlDenda);
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Query riwayat denda gagal disiapkan.'
+            );
+        }
+        $stmt->bind_param($tipe, ...$kodeSewa);
+        if (!$stmt->execute()) {
+            $stmt->close();
+            throw new RuntimeException(
+                'Query riwayat denda gagal dijalankan.'
+            );
+        }
+        $hasil = $stmt->get_result();
+        while ($baris = $hasil->fetch_assoc()) {
+            $kode = $baris['kode_sewa'];
+            if (isset($transaksi[$kode])) {
+                $transaksi[$kode]['denda'][] = $baris;
+            }
+        }
+        $stmt->close();
+        return array_values($transaksi);
+    }
 }
