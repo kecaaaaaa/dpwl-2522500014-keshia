@@ -164,15 +164,14 @@ untuk mengamankan nilai atribut HTML.
 - Menu-menu dari pertemuan sebelumnya tetap tersedia.
 - Tampilan dan navigasi sidebar tidak mengalami perubahan yang tidak diperlukan.
 
-### E.2. Mengintegrasikan Menu Denda pada Sidebar Admin
-Berkas `application/views/templates/sidebar.php` dimodifikasi dengan menambahkan menu **Denda
-Keterlambatan** pada navigasi admin.
-Menu ditempatkan setelah menu **Pengembalian Kendaraan** dan diarahkan ke URL `admin/denda` melalui
-fungsi `site_url()`.
-Ikon `fa-money` digunakan untuk menandai menu denda. Fungsi `htmlspecialchars()` diterapkan pada URL
-untuk mengamankan nilai atribut HTML.
+### E.3. Mengintegrasikan Navigasi Riwayat pada Navbar Penyewa
+Berkas `application/views/templates/navbar.php` dimodifikasi dengan menambahkan menu **Riwayat**
+pada navigasi penyewa.
+Menu diarahkan ke URL `penyewa/riwayat-transaksi` melalui fungsi `site_url()`. Fungsi `e()`
+diterapkan untuk mengamankan URL sebagai atribut HTML.
 **Verifikasi:**
-- Menu Denda Keterlambatan tampil pada sidebar admin.
-- Menu mengarah ke halaman `admin/denda`.
-- Menu-menu dari pertemuan sebelumnya tetap tersedia.
-- Tampilan dan navigasi sidebar tidak mengalami perubahan yang tidak diperlukan.
+- Menu Riwayat tersedia pada navbar penyewa.
+- Menu mengarah ke halaman `penyewa/riwayat-transaksi`.
+- Menu hanya ditambahkan pada navigasi penyewa.
+- Menu navigasi dari pertemuan sebelumnya tetap dipertahankan.
+- Pengujian akses dan tampilan halaman dilakukan setelah integrasi View selesai.
