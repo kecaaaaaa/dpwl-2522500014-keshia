@@ -155,3 +155,16 @@ Hasil implementasi meliputi:
 **Catatan temuan dan perbaikan:**
 - Tidak ada
 **Status Implementasi:** Selesai 
+### F.2. Pengembangan View Laporan Transaksi
+View laporan transaksi dibuat pada `application/views/admin/laporan_sewa.php`.
+Hasil implementasi meliputi:
+1. Filter laporan berdasarkan tanggal mulai dan tanggal selesai.
+2. Informasi periode laporan.
+3. Rekapitulasi total pembayaran valid dan total denda.
+4. Tabel rincian transaksi dan identitas penyewa.
+5. Informasi periode sewa, kendaraan, dan status transaksi.
+6. Total pembayaran valid dan total denda per transaksi.
+7. Penanganan kondisi laporan tanpa data.
+**Catatan temuan dan perbaikan:**
+- Tidak ada
+**Status Implementasi:** Selesai 
