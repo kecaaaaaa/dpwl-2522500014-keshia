@@ -168,3 +168,20 @@ Hasil implementasi meliputi:
 **Catatan temuan dan perbaikan:**
 - Tidak ada
 **Status Implementasi:** Selesai 
+
+### F.3. Pengujian View Dasbor dan Laporan Sewa
+| No. | Skenario | Hasil Aktual | Status |
+| --- | ----------------------------------------------- | ------------ | ------ |
+| 1 | Menampilkan dasbor analitik | Login admin → dasbor tampil dengan enam kartu indikator dan menu Dasbor Analitik aktif. | sesuai |
+| 2 | Filter periode dasbor | Periode berisi transaksi: kartu dan grafik mengikuti tanggal mulai dan tanggal selesai | sesuai |
+| 3 | Menampilkan grafik transaksi berdasarkan status | Grafik Doughnut dan keterangan jumlah per status tampil; total di keterangan sama dengan kartu Total Transaksi | sesuai |
+| 4 | Menampilkan halaman Laporan Sewa | Menu Laporan > Laporan Sewa membuka admin/laporan/sewa; submenu berstatus aktif. | sesuai |
+| 5 | Filter periode laporan | Ringkasan dan tabel mengikuti periode yang dipilih. | sesuai |
+| 6 | Menampilkan ringkasan pembayaran dan denda | Dua info-box Total Pembayaran Sewa dan Total Denda tampil. | sesuai |
+| 7 | Menampilkan tabel laporan transaksi | Kolom kode sewa, penyewa, tanggal mulai/selesai, waktu ambil, kendaraan, status, pembayaran valid, dan denda tampil. | sesuai |
+| 8 | Pengujian regresi menu dan fitur P1–P13 | Menu Manajemen Admin hingga Denda Keterlambatan, katalog, dan riwayat penyewa tetap dapat diakses. | sesuai |
+Catatan pengujian:
+- Tanggal pengujian: 17 Des 2026
+- Data uji: data transaksi pada basis data db_dpwl_keshia123 (periode awal Desember 2026 sampai 17 Desember 2026), ditambah satu periode tanpa transaksi untuk uji data kosong, tanggal mulai yang melebihi tanggal selesai, dan tanggal tidak valid.
+- Temuan: Tidak ada
+- Perbaikan: Tidak ada
