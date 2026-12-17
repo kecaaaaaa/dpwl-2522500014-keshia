@@ -104,3 +104,13 @@ Route laporan transaksi ditambahkan pada `application/config/routes.php` dengan 
 - Method: `sewa()`
 Route tersebut digunakan untuk mengakses halaman laporan transaksi melalui Controller Laporan. Route
 yang telah tersedia dari P1–P13 tetap dipertahankan.
+
+### E.2. Penambahan Menu Laporan Transaksi
+Navigasi admin dikembangkan pada `application/views/templates/sidebar.php`.
+Perubahan meliputi:
+- Mengubah label Dashboard menjadi Dasbor Analitik.
+- Menambahkan menu Laporan dengan submenu Laporan Sewa.
+- Menghubungkan submenu dengan route `admin/laporan/sewa`.
+- Menampilkan penanda aktif pada menu sesuai route yang sedang dibuka.
+- Mempertahankan menu administrasi yang telah tersedia pada P1–P13.
+Navigasi menggunakan struktur menu AdminLTE 2.4.18 dan URL yang dibentuk melalui `site_url()`.

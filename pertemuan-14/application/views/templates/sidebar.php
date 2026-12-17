@@ -1,3 +1,9 @@
+<?php
+// P14
+$routeAktif = trim((string) ($_GET['route'] ?? ''), '/');
+$isDashboard = $routeAktif === 'admin' || $routeAktif === '';
+$isLaporan = str_starts_with($routeAktif, 'admin/laporan/');
+?>
 <!-- Left side column. contains the logo and sidebar -->
 <aside class="main-sidebar">
     <!-- sidebar: style can be found in sidebar.less -->
@@ -40,11 +46,13 @@ search"></i>
         <!-- Sidebar Menu -->
         <ul class="sidebar-menu" data-widget="tree">
             <li class="header">MENU ADMIN</li>
-            <li class="active">
+            <!-- P14 -->
+            <li class="<?= $isDashboard ? 'active' : '' ?>">
                 <a href="<?= htmlspecialchars(site_url('admin'), ENT_QUOTES, 'UTF-8') ?>">
-                    <i class="fa fa-dashboard"></i> <span>Dashboard</span>
+                    <i class="fa fa-dashboard"></i> <span>Dasbor Analitik</span>
                 </a>
             </li>
+            <!--/ P14 -->
             <li>
                 <a href="<?= htmlspecialchars(site_url('admin/madmin'), ENT_QUOTES, 'UTF-8') ?>">
                     <i class="fa fa-users"></i> <span>Manajemen Admin</span>
@@ -85,6 +93,23 @@ search"></i>
                     <i class="fa fa-money"></i> <span>Denda Keterlambatan</span>
                 </a>
             </li>
+            <!-- P14 -->
+            <li class="treeview <?= $isLaporan ? 'active menu-open' : '' ?>">
+                <a href="#"><i class="fa fa-file-text-o"></i> <span>Laporan</span><span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span></a>
+                <ul class="treeview-menu">
+                    <li class="<?= $routeAktif === 'admin/laporan/sewa' ? 'active' : '' ?>">
+                        <a href="<?= htmlspecialchars(site_url('admin/laporan/sewa'), ENT_QUOTES, 'UTF-8') ?>"><i class="fa fa-circle-o"></i> Laporan Sewa</a>
+                    </li>
+                </ul>
+            </li>
+            <li>
+                <form method="post" action="<?= htmlspecialchars(site_url('auth/logout'), ENT_QUOTES, 'UTF-8') ?>" style="margin:0;">
+                    <button type="submit" style="display:block; width:100%; padding:12px 5px 12px 15px; border:0; background:transparent; color:#b8c7ce; text-align:left;">
+                        <i class="fa fa-sign-out"></i> <span>Logout</span>
+                    </button>
+                </form>
+            </li>
+            <!--/ P14 -->
         </ul>
         <!-- /.sidebar-menu -->
     </section>
