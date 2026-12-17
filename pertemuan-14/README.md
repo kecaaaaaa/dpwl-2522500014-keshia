@@ -96,3 +96,11 @@ Implementasi meliputi:
 - Penanganan kesalahan pengambilan data dari Model.
 Validasi periode memastikan tanggal menggunakan format `YYYY-MM-DD`, merupakan tanggal kalender yang
 valid, dan tanggal mulai tidak melebihi tanggal selesai.
+
+### E.1. Penambahan Route Laporan Transaksi
+Route laporan transaksi ditambahkan pada `application/config/routes.php` dengan pemetaan:
+- URL: `admin/laporan/sewa`
+- Controller: `Laporan_controller`
+- Method: `sewa()`
+Route tersebut digunakan untuk mengakses halaman laporan transaksi melalui Controller Laporan. Route
+yang telah tersedia dari P1–P13 tetap dipertahankan.
